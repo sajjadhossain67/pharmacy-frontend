@@ -1,0 +1,97 @@
+<app-modal [isOpen]="isOpen" title="Payment" subtitle="Complete the transaction"
+           (close)="close()" maxWidth="440px">
+  <div class="px-6 py-5 space-y-4">
+
+    <!-- Total -->
+    <div class="text-center bg-teal-50 rounded-xl py-4">
+      <p class="text-xs text-gray-400 uppercase tracking-widest font-semibold mb-1">Order Total</p>
+      <p class="text-4xl font-bold text-teal-600 font-mono">{{ orderTotal | currencyBd }}</p>
+    </div>
+
+    <!-- Payment Method Tabs -->
+    <div class="flex gap-2 bg-gray-100 p-1 rounded-xl">
+      <button *ngFor="let m of ['cash','card','mfs']" (click)="setMethod($any(m))"
+              [class.bg-white]="payMethod === m"
+              [class.shadow-sm]="payMethod === m"
+              [class.text-gray-700]="payMethod === m"
+              [class.text-gray-400]="payMethod !== m"
+              class="flex-1 flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-lg transition capitalize">
+        <svg *ngIf="m === 'cash'" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+        <svg *ngIf="m === 'card'" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+        </svg>
+        <svg *ngIf="m === 'mfs'" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+        {{ m === 'cash' ? 'Cash' : m === 'card' ? 'Bank Card' : 'MFS' }}
+      </button>
+    </div>
+
+    <!-- Amount Input -->
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        Amount Tendered
+      </label>
+      <input [formControl]="amountCtrl" type="number" placeholder="0.00"
+             class="w-full border-2 border-teal-600 rounded-xl px-4 py-3 text-xl font-bold
+                    text-gray-800 font-mono text-right focus:outline-none focus:border-teal-700" />
+    </div>
+
+    <!-- Summary -->
+    <div class="bg-gray-50 rounded-xl p-4 space-y-2">
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-500">Taken</span>
+        <span class="font-mono font-semibold text-gray-700">{{ taken | currencyBd }}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-500">Paid</span>
+        <span class="font-mono font-semibold text-green-600">{{ paid | currencyBd }}</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-500">Return</span>
+        <span class="font-mono font-semibold text-blue-600">{{ change | currencyBd }}</span>
+      </div>
+      <div class="flex justify-between text-sm border-t border-gray-200 pt-2">
+        <span class="text-gray-500">Due</span>
+        <span class="font-mono font-bold"
+              [class.text-red-500]="due > 0"
+              [class.text-green-600]="due === 0 && taken > 0">
+          {{ due | currencyBd }}
+        </span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-500">Status</span>
+        <span class="font-semibold"
+              [class.text-green-600]="status === 'Paid'"
+              [class.text-orange-500]="status === 'Partial'"
+              [class.text-gray-400]="status === ''">
+          {{ status || '&#8212;' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex gap-2">
+      <button (click)="close()"
+              class="flex-1 border border-gray-200 text-gray-600 text-sm font-semibold
+                     py-2.5 rounded-xl hover:bg-gray-50 transition">
+        Cancel
+      </button>
+      <button (click)="save(true)"
+              class="flex-1 border border-teal-600 text-teal-600 text-sm font-semibold
+                     py-2.5 rounded-xl hover:bg-teal-50 transition">
+        Receipt
+      </button>
+      <button (click)="save(false)" [disabled]="loading"
+              class="flex-1 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white
+                     text-sm font-semibold py-2.5 rounded-xl transition">
+        {{ loading ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</app-modal>

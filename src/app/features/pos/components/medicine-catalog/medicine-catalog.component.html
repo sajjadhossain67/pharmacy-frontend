@@ -1,0 +1,101 @@
+<div class="flex flex-col h-full">
+
+  <!-- Search + Filters -->
+  <div class="bg-white border-b border-gray-200 px-4 py-3 shrink-0">
+    <div class="flex gap-2 mb-3">
+      <div class="relative flex-1">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input [formControl]="searchCtrl" type="search"
+               placeholder="Search medicine, generic name or scan barcode..."
+               class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50
+                      focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400 transition" />
+      </div>
+      <select [formControl]="brandFilter"
+              class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50
+                     focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400 transition text-gray-600">
+        <option value="">All Brands</option>
+        <option *ngFor="let b of brands" [value]="b">{{ b }}</option>
+      </select>
+    </div>
+    <div class="flex gap-1 flex-wrap">
+      <button *ngFor="let tab of tabs" (click)="setTab(tab.key)"
+              [class.bg-teal-600]="activeTab === tab.key"
+              [class.text-white]="activeTab === tab.key"
+              [class.text-gray-500]="activeTab !== tab.key"
+              [class.hover:bg-gray-100]="activeTab !== tab.key"
+              class="text-xs font-semibold px-4 py-1.5 rounded-full transition">
+        {{ tab.label }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Medicine Grid -->
+  <div class="flex-1 overflow-y-auto p-4 bg-gray-50">
+    <app-spinner *ngIf="loading" [center]="true"></app-spinner>
+
+    <div *ngIf="!loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+
+      <div *ngFor="let m of medicines"
+           (click)="addToCart(m)"
+           [class.opacity-50]="m.stock_quantity === 0"
+           [class.cursor-not-allowed]="m.stock_quantity === 0"
+           [class.cursor-pointer]="m.stock_quantity > 0"
+           class="bg-white border border-gray-200 rounded-xl p-3 hover:shadow-md transition relative select-none animate-fade-slide-in">
+
+        <!-- Cart qty badge -->
+        <span *ngIf="cartQty[m.id]"
+              class="absolute top-2 right-2 w-5 h-5 rounded-full bg-orange-500 text-white
+                     text-xs font-bold flex items-center justify-center z-10">
+          {{ cartQty[m.id] }}
+        </span>
+
+        <!-- Discount badge -->
+        <span *ngIf="discountLabel(m)"
+              class="absolute top-2 left-2 bg-green-100 text-green-700 text-xs
+                     font-bold px-1.5 py-0.5 rounded-full">
+          {{ discountLabel(m) }}
+        </span>
+
+        <!-- Image placeholder -->
+        <div class="w-full h-14 rounded-lg bg-gradient-to-br from-teal-50 to-cyan-100
+                    flex items-center justify-center mb-2"
+             [class.mt-4]="discountLabel(m)">
+          <svg class="w-7 h-7 text-teal-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+              d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.153-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+          </svg>
+        </div>
+
+        <p class="text-xs font-bold text-gray-800 leading-tight truncate">{{ m.name }}</p>
+        <p class="text-xs text-gray-400 truncate">{{ m.generic_name }}</p>
+        <p class="text-xs text-gray-400 truncate">{{ m.brand }}</p>
+
+        <div class="flex items-center justify-between mt-1.5">
+          <div>
+            <span class="text-sm font-bold text-teal-600">{{ effectivePrice(m) | currencyBd }}</span>
+            <span *ngIf="discountLabel(m)"
+                  class="text-xs text-gray-400 line-through ml-1">{{ m.price | currencyBd }}</span>
+          </div>
+          <span *ngIf="m.stock_quantity === 0"     class="text-xs font-semibold text-red-500">Out of stock</span>
+          <span *ngIf="m.stock_quantity > 0 && m.stock_quantity <= 10"
+                                                    class="text-xs font-semibold text-orange-500">Low: {{ m.stock_quantity }}</span>
+          <span *ngIf="m.stock_quantity > 10"       class="text-xs font-semibold text-green-600">{{ m.stock_quantity }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="medicines.length === 0 && !loading"
+           class="col-span-full flex flex-col items-center justify-center py-16 text-center">
+        <svg class="w-12 h-12 text-gray-200 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <p class="text-sm font-semibold text-gray-400">No medicines found</p>
+        <p class="text-xs text-gray-300 mt-1">Try a different search or filter</p>
+      </div>
+    </div>
+  </div>
+</div>

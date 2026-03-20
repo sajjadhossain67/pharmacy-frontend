@@ -1,0 +1,79 @@
+<div class="p-6 max-w-7xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-xl font-bold text-gray-800">Medicines</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Manage your medicine catalogue</p>
+    </div>
+    <a routerLink="/medicines/new"
+       class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold
+              px-4 py-2 rounded-lg transition flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Add Medicine
+    </a>
+  </div>
+
+  <div class="relative mb-4 max-w-sm">
+    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+    </svg>
+    <input [formControl]="searchCtrl" type="search" placeholder="Search medicines..."
+           class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
+  </div>
+
+  <app-spinner *ngIf="loading" [center]="true"></app-spinner>
+
+  <div *ngIf="!loading" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-200">
+        <tr>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Medicine</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Generic</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Brand</th>
+          <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Price</th>
+          <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Stock</th>
+          <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr *ngFor="let m of medicines" class="hover:bg-gray-50 transition">
+          <td class="px-4 py-3 font-semibold text-gray-800">{{ m.name }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ m.generic_name }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ m.brand }}</td>
+          <td class="px-4 py-3 text-right font-mono font-semibold text-teal-600">{{ m.price | currencyBd }}</td>
+          <td class="px-4 py-3 text-right font-semibold"
+              [class.text-red-500]="m.stock_quantity === 0"
+              [class.text-orange-500]="m.stock_quantity > 0 && m.stock_quantity <= 10"
+              [class.text-gray-700]="m.stock_quantity > 10">
+            {{ m.stock_quantity }}
+          </td>
+          <td class="px-4 py-3">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                  [class.bg-green-100]="m.stock_quantity > 0" [class.text-green-700]="m.stock_quantity > 0"
+                  [class.bg-red-100]="m.stock_quantity === 0"  [class.text-red-600]="m.stock_quantity === 0">
+              {{ m.stock_quantity > 0 ? 'In Stock' : 'Out of Stock' }}
+            </span>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex items-center justify-end gap-3">
+              <a [routerLink]="['/medicines', m.id, 'edit']"
+                 class="text-xs text-teal-600 hover:underline font-semibold">Edit</a>
+              <button (click)="delete(m.id, m.name)"
+                      class="text-xs text-red-500 hover:underline font-semibold">Delete</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="medicines.length === 0">
+          <td colspan="7" class="text-center py-12 text-gray-400 text-sm">No medicines found</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="px-4 py-3 border-t border-gray-100 text-xs text-gray-500">
+      Showing {{ medicines.length }} of {{ total }} medicines
+    </div>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<div class="relative">
+  <div class="flex items-center gap-2">
+    <div class="relative flex-1">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+           fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+      </svg>
+      <input [formControl]="searchCtrl" type="text"
+             [placeholder]="selected ? selected.display_name : 'Walking Customer (search to change)'"
+             class="w-full pl-9 pr-8 py-1.5 border border-gray-200 rounded-lg text-sm bg-gray-50
+                    focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400 transition" />
+      <button *ngIf="selected" (click)="clear()"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <button (click)="addNewCustomer.emit()"
+            class="shrink-0 border border-teal-600 text-teal-600 text-xs font-semibold
+                   px-3 py-1.5 rounded-lg hover:bg-teal-50 transition whitespace-nowrap">
+      + Add
+    </button>
+  </div>
+
+  <!-- Dropdown results -->
+  <div *ngIf="showDropdown && results.length > 0"
+       class="absolute top-full left-0 right-10 z-30 mt-1 bg-white border border-gray-200
+              rounded-xl shadow-lg overflow-hidden">
+    <button *ngFor="let c of results" (click)="select(c)"
+            class="w-full text-left px-4 py-2.5 hover:bg-gray-50 transition border-b border-gray-100 last:border-0">
+      <p class="text-sm font-semibold text-gray-800">{{ c.display_name }}</p>
+      <p class="text-xs text-gray-400">+880{{ c.phone }}</p>
+    </button>
+  </div>
+</div>

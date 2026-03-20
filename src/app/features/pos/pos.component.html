@@ -1,0 +1,67 @@
+<div class="flex flex-col md:flex-row h-full overflow-hidden">
+
+  <!-- Left: Medicine Catalog (60%) -->
+  <div class="w-full md:w-[60%] h-1/2 md:h-full overflow-hidden flex flex-col border-r border-gray-200">
+    <app-medicine-catalog></app-medicine-catalog>
+  </div>
+
+  <!-- Right: Order Cart (40%) -->
+  <div class="w-full md:w-[40%] h-1/2 md:h-full flex flex-col overflow-hidden">
+    <app-order-cart
+      (openPayment)="openPayment()"
+      (openAddCustomer)="openAddCustomer()"
+      (openDiscount)="openDiscount()">
+    </app-order-cart>
+  </div>
+
+</div>
+
+<!-- Payment Modal -->
+<app-payment-modal></app-payment-modal>
+
+<!-- Add Customer Modal -->
+<app-add-customer-modal></app-add-customer-modal>
+
+<!-- Global Discount Modal -->
+<app-modal [isOpen]="showDiscountModal" title="Apply Global Discount"
+           subtitle="Choose type and enter amount" (close)="closeDiscount()" maxWidth="360px">
+  <div class="px-6 py-5 space-y-4">
+    <!-- Type toggle -->
+    <div class="flex gap-2 bg-gray-100 p-1 rounded-xl">
+      <button (click)="discTypeCtrl.setValue('percent')"
+              [class.bg-white]="discTypeCtrl.value === 'percent'"
+              [class.shadow-sm]="discTypeCtrl.value === 'percent'"
+              [class.text-gray-700]="discTypeCtrl.value === 'percent'"
+              [class.text-gray-400]="discTypeCtrl.value !== 'percent'"
+              class="flex-1 text-xs font-semibold py-2 rounded-lg transition">
+        Percentage (%)
+      </button>
+      <button (click)="discTypeCtrl.setValue('flat')"
+              [class.bg-white]="discTypeCtrl.value === 'flat'"
+              [class.shadow-sm]="discTypeCtrl.value === 'flat'"
+              [class.text-gray-700]="discTypeCtrl.value === 'flat'"
+              [class.text-gray-400]="discTypeCtrl.value !== 'flat'"
+              class="flex-1 text-xs font-semibold py-2 rounded-lg transition">
+        Flat Amount (Tk.)
+      </button>
+    </div>
+    <!-- Value input -->
+    <input [formControl]="discValueCtrl" type="number" min="0"
+           [placeholder]="discTypeCtrl.value === 'percent' ? 'e.g. 10' : 'e.g. 50'"
+           class="w-full border-2 border-teal-600 rounded-xl px-4 py-3 text-xl font-bold
+                  text-gray-800 font-mono text-right focus:outline-none focus:border-teal-700" />
+    <!-- Buttons -->
+    <div class="flex gap-3">
+      <button (click)="closeDiscount()"
+              class="flex-1 border border-gray-200 text-gray-600 text-sm font-semibold
+                     py-2.5 rounded-xl hover:bg-gray-50 transition">
+        Cancel
+      </button>
+      <button (click)="applyDiscount()"
+              class="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold
+                     py-2.5 rounded-xl transition">
+        Apply Discount
+      </button>
+    </div>
+  </div>
+</app-modal>

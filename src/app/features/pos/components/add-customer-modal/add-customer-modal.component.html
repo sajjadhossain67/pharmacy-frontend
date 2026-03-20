@@ -1,0 +1,86 @@
+<app-modal [isOpen]="isOpen" title="Add New Customer" subtitle="Fill in customer details"
+           (close)="close()">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="px-6 py-5 space-y-4">
+
+    <!-- Type -->
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Customer Type *</label>
+      <div class="flex gap-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" formControlName="customer_type" value="individual" class="accent-teal-600" />
+          <span class="text-sm text-gray-700">Individual</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" formControlName="customer_type" value="business" class="accent-teal-600" />
+          <span class="text-sm text-gray-700">Business</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Salutation</label>
+        <select formControlName="salutation"
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-300">
+          <option value="">&mdash;</option>
+          <option>Mr.</option><option>Ms.</option><option>Dr.</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Name *</label>
+        <input formControlName="name" type="text" placeholder="Full name"
+               [class.border-red-400]="isInvalid('name')"
+               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-300" />
+        <p *ngIf="isInvalid('name')" class="text-red-500 text-xs mt-1">{{ getError('name') }}</p>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Display Name *</label>
+      <input formControlName="display_name" type="text" placeholder="Display / shop name"
+             [class.border-red-400]="isInvalid('display_name')"
+             class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-300" />
+      <p *ngIf="isInvalid('display_name')" class="text-red-500 text-xs mt-1">{{ getError('display_name') }}</p>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Phone *</label>
+      <div class="flex">
+        <span class="inline-flex items-center px-3 border border-r-0 border-gray-200 rounded-l-lg bg-gray-100 text-sm text-gray-500">+880</span>
+        <input formControlName="phone" type="tel" placeholder="1XXXXXXXXX"
+               [class.border-red-400]="isInvalid('phone')"
+               class="flex-1 border border-gray-200 rounded-r-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-300" />
+      </div>
+      <p *ngIf="isInvalid('phone')" class="text-red-500 text-xs mt-1">{{ getError('phone') }}</p>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        Email <span class="text-gray-300 font-normal normal-case">(optional)</span>
+      </label>
+      <input formControlName="email" type="email" placeholder="email@example.com"
+             [class.border-red-400]="isInvalid('email')"
+             class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-300" />
+      <p *ngIf="isInvalid('email')" class="text-red-500 text-xs mt-1">{{ getError('email') }}</p>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
+        Billing Address <span class="text-gray-300 font-normal normal-case">(optional)</span>
+      </label>
+      <textarea formControlName="billing_address" rows="2" placeholder="Street, city, area..."
+                class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-300"></textarea>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button type="button" (click)="close()"
+              class="flex-1 border border-gray-200 text-gray-600 text-sm font-semibold py-2.5 rounded-xl hover:bg-gray-50 transition">
+        Cancel
+      </button>
+      <button type="submit" [disabled]="loading"
+              class="flex-1 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-sm font-semibold py-2.5 rounded-xl transition">
+        {{ loading ? 'Adding...' : 'Add Customer' }}
+      </button>
+    </div>
+  </form>
+</app-modal>
